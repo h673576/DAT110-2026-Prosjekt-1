@@ -14,7 +14,7 @@ public class MessageConnection {
 	private DataOutputStream outStream; // for writing bytes to the underlying TCP connection
 	private DataInputStream inStream; // for reading bytes from the underlying TCP connection
 	private Socket socket; // socket for the underlying TCP connection
-	
+
 	public MessageConnection(Socket socket) {
 
 		try {
@@ -34,14 +34,26 @@ public class MessageConnection {
 
 	public void send(Message message) {
 
-		byte[] data;
-		
+		byte[] data = message.getData();
+
 		// TODO - START
-		// encapsulate the data contained in the Message and write to the output stream
-		
-		if (true)
-			throw new UnsupportedOperationException(TODO.method());
-			
+
+		byte[] segment = MessageUtils.encapsulate(message);
+
+		try {
+			outStream.write(segment);
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		try {
+			outStream.flush();
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		// encapsulate the data contained in the Message and write to the output streams
+
 		// TODO - END
 
 	}
@@ -50,33 +62,37 @@ public class MessageConnection {
 
 		Message message = null;
 		byte[] data;
-		
+
 		// TODO - START
 		// read a segment from the input stream and decapsulate data into a Message
-		
-		if (true)
-			throw new UnsupportedOperationException(TODO.method());
-		
-		// TODO - END
-		
+		byte[] segment = new byte[MessageUtils.SEGMENTSIZE];
+		try {
+			inStream.readFully(segment);
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		message = MessageUtils.decapsulate(segment);
+
 		return message;
-		
+
 	}
 
-	// close the connection by closing streams and the underlying socket	
+	// close the connection by closing streams and the underlying socket
 	public void close() {
 
 		try {
-			
+
 			outStream.close();
 			inStream.close();
 
 			socket.close();
-			
+
 		} catch (IOException ex) {
 
 			System.out.println("Connection: " + ex.getMessage());
 			ex.printStackTrace();
 		}
 	}
+
 }

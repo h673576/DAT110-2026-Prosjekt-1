@@ -2,11 +2,11 @@ package no.hvl.dat110.messaging;
 
 import java.io.IOException;
 import java.net.ServerSocket;
+import java.net.Socket;
 
 import no.hvl.dat110.TODO;
 
 public class MessagingServer {
-
 	// server-side socket for accepting incoming TCP connections
 	private ServerSocket welcomeSocket;
 
@@ -31,11 +31,18 @@ public class MessagingServer {
 		// TODO - START
 		// accept TCP connection on welcome socket and create messaging connection to be returned
 
-		if (true)
-			throw new UnsupportedOperationException(TODO.method());
-		
+		Socket clientSocket;
+		try {
+			clientSocket = welcomeSocket.accept();
+			connection = new MessageConnection(clientSocket);
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+
+
 		// TODO - END
-		
+
 		return connection;
 
 	}
